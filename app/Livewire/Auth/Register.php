@@ -40,6 +40,7 @@ class Register extends Component
         Auth::login($user);
         if (request()->hasSession()) {
             request()->session()->regenerate();
+            request()->session()->put('account_session_version', $user->session_version);
         }
         $this->redirectRoute('dashboard');
     }

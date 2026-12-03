@@ -18,6 +18,9 @@
                         <article><span class="dis-card-kicker">สถานะบัญชี</span><strong>ใช้งานได้</strong><p>เข้าถึงผ่าน LAN / VPN ของโรงพยาบาล</p></article>
                         <article><span class="dis-card-kicker">บทความความรู้</span><strong>กำลังเตรียมพื้นที่</strong><p>เนื้อหาที่ทีมตรวจข้อมูลแล้วจะเผยแพร่ที่นี่</p></article>
                     </div>
+                    @if (auth()->user()->hasRole('admin'))
+                        <p class="dis-admin-link"><a href="{{ route('admin.users') }}">เปิดการจัดการบัญชีและสิทธิ์ →</a></p>
+                    @endif
                 </div>
             </section>
         </main>

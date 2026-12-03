@@ -26,6 +26,8 @@ class ChangePassword extends Component
             'session_version' => $user->session_version + 1,
         ]);
 
+        request()->session()->put('account_session_version', $user->session_version);
+
         $this->redirectRoute('dashboard');
     }
 

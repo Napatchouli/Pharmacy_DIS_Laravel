@@ -36,6 +36,7 @@ class Login extends Component
 
         if (request()->hasSession()) {
             request()->session()->regenerate();
+            request()->session()->put('account_session_version', Auth::user()->session_version);
         }
         $user = Auth::user();
 

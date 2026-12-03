@@ -42,4 +42,20 @@ h2 { font-size:28px; }
 .dis-card-kicker { display:block; margin-bottom:14px; color:var(--muted); font:500 12px 'IBM Plex Mono',monospace; text-transform:uppercase; }
 .dis-dashboard-grid strong { display:block; font-size:19px; font-weight:500; }
 .dis-dashboard-grid p { margin:8px 0 0; color:var(--muted); }
+.dis-admin-link { margin-top:28px; }
+.dis-admin-page { max-width:1080px; margin:clamp(48px,9vh,90px) auto 0; }
+.dis-account-list { display:grid; gap:12px; margin-top:30px; }
+.dis-account-row { display:flex; justify-content:space-between; gap:24px; padding:18px 20px; border:1px solid var(--border); background:#fafbfc; border-radius:var(--radius-card); }
+.dis-account-name { font-size:18px; font-weight:500; }
+.dis-account-username,.dis-account-meta { color:var(--muted); font-size:13px; }
+.dis-account-meta { margin-top:5px; }
+.dis-role-list { display:flex; gap:6px; flex-wrap:wrap; margin-top:10px; }
+.dis-role-list span { padding:3px 7px; border:1px solid var(--border); color:var(--muted); font:11px 'IBM Plex Mono',monospace; }
+.dis-account-actions { display:flex; align-items:center; justify-content:flex-end; gap:8px; flex-wrap:wrap; max-width:420px; }
+.dis-account-actions button { border:1px solid var(--border); border-radius:var(--radius-control); background:#fff; color:var(--accent); padding:8px 10px; cursor:pointer; font-size:12px; }
+.dis-account-actions button:hover { border-color:var(--accent); }
+.dis-temporary-password { display:grid; gap:5px; margin-top:24px; padding:14px 16px; border-left:2px solid var(--accent); background:#f1f7f8; }
+.dis-temporary-password code { width:max-content; padding:5px 8px; background:#fff; color:var(--text); font:500 15px 'IBM Plex Mono',monospace; letter-spacing:.04em; }
+.dis-temporary-password span { color:var(--muted); font-size:12px; }
+@media (max-width:760px) { .dis-account-row { display:grid; gap:16px; }.dis-account-actions { justify-content:flex-start; max-width:none; } }
 @media (max-width:760px) { .dis-auth-frame{padding:0}.dis-auth-sheet{min-height:100vh;border-radius:0;padding:22px 20px 36px}.dis-auth-grid{margin-top:64px;grid-template-columns:1fr;gap:32px}.dis-auth-copy{max-width:none}h1{font-size:38px}.dis-auth-panel{padding:20px}.dis-form-two-col,.dis-dashboard-grid{grid-template-columns:1fr}.dis-form-actions{grid-column:auto} }
