@@ -18,10 +18,11 @@ class Login extends Component
     {
         $this->validate([
             'username' => ['required', 'string'],
-            'password' => ['required', 'string'],
+                'password' => ['required', 'string', 'min:6'],
         ], [
             'username.required' => 'กรุณาระบุชื่อผู้ใช้',
-            'password.required' => 'กรุณาระบุรหัสผ่าน',
+                'password.required' => 'กรุณาระบุรหัสผ่าน',
+                'password.min' => 'รหัสผ่านต้องยาวอย่างน้อย 6 ตัวอักษร',
         ]);
 
         if (! Auth::attempt([
@@ -40,7 +41,7 @@ class Login extends Component
         }
         $user = Auth::user();
 
-        $this->redirectRoute($user?->must_change_password ? 'password.change' : 'dashboard');
+        $this->redirectRoute($user?->must_change_password ? 'password.change' : 'home');
     }
 
     public function render()

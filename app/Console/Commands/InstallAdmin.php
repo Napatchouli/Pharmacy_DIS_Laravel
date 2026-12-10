@@ -21,8 +21,8 @@ class InstallAdmin extends Command
         $password = (string) ($this->option('password') ?: $this->secret('Initial admin password'));
         $confirmation = (string) ($this->option('password') ?: $this->secret('Confirm initial admin password'));
 
-        if ($username === '' || strlen($password) < 12 || ! hash_equals($password, $confirmation)) {
-            $this->error('Username is required; the password must be at least 12 characters and match its confirmation.');
+        if ($username === '' || strlen($password) < 6 || ! hash_equals($password, $confirmation)) {
+            $this->error('Username is required; the password must be at least 6 characters and match its confirmation.');
 
             return self::FAILURE;
         }

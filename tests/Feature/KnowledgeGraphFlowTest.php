@@ -19,6 +19,28 @@ class KnowledgeGraphFlowTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_knowledge_graph_nav_link_is_visible_only_to_dis_users(): void
+    {
+        $dis = User::factory()->create(['roles' => ['requester', 'dis']]);
+        $member = User::factory()->create();
+
+        $this->actingAs($dis)->withSession(['account_session_version' => $dis->session_version]);
+        $this->withoutMiddleware(\App\Http\Middleware\EnsureAccountSession::class)
+            ->get(route('home'))
+            ->assertSee('Knowledge Graph')
+            ->assertSee(route('graph.index'), false)
+            ->assertSee('Dashboard')
+            ->assertSee(route('dashboard'), false);
+
+        $this->actingAs($member)->withSession(['account_session_version' => $member->session_version]);
+        $this->withoutMiddleware(\App\Http\Middleware\EnsureAccountSession::class)
+            ->get(route('home'))
+            ->assertDontSee('Knowledge Graph')
+            ->assertDontSee(route('graph.index'), false)
+            ->assertDontSee('Dashboard')
+            ->assertDontSee(route('dashboard'), false);
+    }
+
     public function test_dis_graph_contains_published_articles_cases_tags_and_question_types_without_private_bodies(): void
     {
         $dis = User::factory()->create(['roles' => ['requester', 'dis']]);
@@ -67,6 +89,7 @@ class KnowledgeGraphFlowTest extends TestCase
 
         $this->actingAs($dis)->withSession(['account_session_version' => $dis->session_version]);
         Livewire::test(GraphIndex::class)
+            ->assertSee('class="dis-app-page dis-workspace-page dis-graph-page"', false)
             ->assertSee('Vancomycin dosing case')
             ->assertSee('Vancomycin article')
             ->assertSee(route('cases.show', ['case' => $case->id]))

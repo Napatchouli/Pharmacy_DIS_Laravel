@@ -1,4 +1,4 @@
-<div class="dis-graph-page">
+<div class="dis-app-page dis-workspace-page dis-graph-page">
     <header class="dis-app-header dis-workspace-header">
         <div>
             <p class="dis-eyebrow">ทีม DIS / Knowledge graph</p>

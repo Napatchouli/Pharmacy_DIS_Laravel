@@ -19,8 +19,8 @@ class AuthFlowTest extends TestCase
 
     public function test_auth_pages_are_available(): void
     {
-        $this->get('/login')->assertOk()->assertSee('ยินดีต้อนรับกลับ');
-        $this->get('/register')->assertOk()->assertSee('เข้าร่วมพื้นที่ DIS');
+        $this->get('/login')->assertOk()->assertSee('>ยินดีต้อนรับ<', false);
+        $this->get('/register')->assertOk()->assertSee('สมัครเพื่อเข้าใช้งาน');
     }
 
     public function test_install_command_creates_admin_without_exposing_password(): void
@@ -55,12 +55,70 @@ class AuthFlowTest extends TestCase
             ->set('username', 'ward-user')
             ->set('display_name', 'Ward User')
             ->set('organization', 'โรงพยาบาลตัวอย่าง')
+            ->set('position', 'pharmacist')
             ->set('password', 'a-secure-user-password')
             ->set('password_confirmation', 'a-secure-user-password')
             ->call('register')
-            ->assertRedirect(route('dashboard'));
+            ->assertRedirect(route('home'));
 
-        $this->assertAuthenticatedAs(User::query()->where('username', 'ward-user')->first());
+        $user = User::query()->where('username', 'ward-user')->firstOrFail();
+        $this->assertAuthenticatedAs($user);
+        $this->assertSame('pharmacist', $user->position);
+        $this->assertNull($user->position_other);
+        $this->assertSame(['requester'], $user->roles);
+    }
+
+    public function test_registration_requires_position_and_other_detail_without_granting_roles(): void
+    {
+        Livewire::test(Register::class)
+            ->set('username', 'missing-position-user')
+            ->set('display_name', 'Missing Position User')
+            ->set('password', 'a-secure-user-password')
+            ->set('password_confirmation', 'a-secure-user-password')
+            ->call('register')
+            ->assertHasErrors(['position']);
+
+        Livewire::test(Register::class)
+            ->set('username', 'other-position-user')
+            ->set('display_name', 'Other Position User')
+            ->set('position', 'other')
+            ->set('password', 'a-secure-user-password')
+            ->set('password_confirmation', 'a-secure-user-password')
+            ->call('register')
+            ->assertHasErrors(['position_other']);
+
+        Livewire::test(Register::class)
+            ->set('username', 'student-user')
+            ->set('display_name', 'Student User')
+            ->set('position', 'student')
+            ->set('position_other', 'ข้อความที่ต้องถูกละทิ้ง')
+            ->set('password', 'a-secure-user-password')
+            ->set('password_confirmation', 'a-secure-user-password')
+            ->call('register')
+            ->assertRedirect(route('home'));
+
+        $user = User::query()->where('username', 'student-user')->firstOrFail();
+        $this->assertSame('student', $user->position);
+        $this->assertNull($user->position_other);
+        $this->assertSame(['requester'], $user->roles);
+    }
+
+    public function test_other_registration_position_persists_its_trimmed_detail(): void
+    {
+        Livewire::test(Register::class)
+            ->set('username', 'other-position-detail')
+            ->set('display_name', 'Other Position Detail')
+            ->set('position', 'other')
+            ->set('position_other', '  นักวิจัย  ')
+            ->set('password', 'a-secure-user-password')
+            ->set('password_confirmation', 'a-secure-user-password')
+            ->call('register')
+            ->assertRedirect(route('home'));
+
+        $user = User::query()->where('username', 'other-position-detail')->firstOrFail();
+        $this->assertSame('other', $user->position);
+        $this->assertSame('นักวิจัย', $user->position_other);
+        $this->assertSame('อื่นๆ: นักวิจัย', $user->positionLabel());
     }
 
     public function test_user_can_log_in_through_livewire(): void
@@ -71,9 +129,28 @@ class AuthFlowTest extends TestCase
             ->set('username', $user->username)
             ->set('password', 'a-secure-user-password')
             ->call('login')
-            ->assertRedirect(route('dashboard'));
+            ->assertRedirect(route('home'));
 
         $this->assertAuthenticatedAs($user);
+    }
+
+    public function test_login_and_registration_require_six_character_passwords(): void
+    {
+        Livewire::test(Register::class)
+            ->set('username', 'short-pass-user')
+            ->set('display_name', 'Short Pass User')
+            ->set('password', '12345')
+            ->set('password_confirmation', '12345')
+            ->call('register')
+            ->assertHasErrors(['password' => 'min']);
+
+        $user = User::factory()->create(['password' => '123456']);
+
+        Livewire::test(Login::class)
+            ->set('username', $user->username)
+            ->set('password', '12345')
+            ->call('login')
+            ->assertHasErrors(['password' => 'min']);
     }
 
     public function test_only_an_admin_can_open_account_management(): void
@@ -85,6 +162,22 @@ class AuthFlowTest extends TestCase
         $this->withoutMiddleware(\App\Http\Middleware\EnsureAccountSession::class)
             ->get('/admin/users')
             ->assertForbidden();
+    }
+
+    public function test_admin_account_management_renders_a_permission_data_table(): void
+    {
+        $admin = User::factory()->create(['roles' => ['requester', 'admin']]);
+        $user = User::factory()->create(['roles' => ['requester', 'dis'], 'position' => 'pharmacist']);
+        $this->withSession(['account_session_version' => $admin->session_version])->actingAs($admin);
+
+        Livewire::test(AdminUsers::class)
+            ->assertSee('data-ui="account-table"', false)
+            ->assertSee('สิทธิ์ที่อนุมัติ')
+            ->assertSee('ตำแหน่ง')
+            ->assertSee('เภสัชกร')
+            ->assertSee('role="switch"', false)
+            ->assertSee('DIS')
+            ->assertSee('Admin');
     }
 
     public function test_admin_can_change_roles_and_the_action_is_audited(): void
@@ -141,8 +234,21 @@ class AuthFlowTest extends TestCase
 
         $this->withSession(['account_session_version' => $oldVersion])
             ->actingAs($user)
-            ->get('/dashboard')
+            ->get('/home')
             ->assertRedirect(route('login'));
+    }
+
+    public function test_home_requires_login_and_dashboard_requires_dis_access(): void
+    {
+        $this->get('/home')->assertRedirect(route('login'));
+        $this->get('/dashboard')->assertRedirect(route('login'));
+
+        $user = User::factory()->create()->refresh();
+        $this->withSession(['account_session_version' => $user->session_version])->actingAs($user);
+
+        $this->get('/')->assertRedirect('/home');
+        $this->get('/home')->assertOk();
+        $this->get('/dashboard')->assertForbidden();
     }
 
     public function test_suspending_and_reactivating_keeps_audit_history_and_old_session_blocked(): void
@@ -161,7 +267,7 @@ class AuthFlowTest extends TestCase
 
         $this->withSession(['account_session_version' => $oldVersion])
             ->actingAs($user->fresh())
-            ->get('/dashboard')
+            ->get('/home')
             ->assertRedirect(route('login'));
     }
 }

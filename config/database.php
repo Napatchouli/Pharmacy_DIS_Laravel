@@ -1,5 +1,9 @@
 <?php
 
+// Keep `php artisan test` isolated from the Docker PostgreSQL volume.
+$isTestCommand = in_array('test', $_SERVER['argv'] ?? [], true)
+    || in_array('phpunit', array_map('basename', $_SERVER['argv'] ?? []), true);
+
 use Illuminate\Support\Str;
 use Pdo\Mysql;
 
@@ -17,7 +21,7 @@ return [
     |
     */
 
-    'default' => env('DB_CONNECTION', 'sqlite'),
+    'default' => $isTestCommand ? 'sqlite' : env('DB_CONNECTION', 'sqlite'),
 
     /*
     |--------------------------------------------------------------------------
@@ -35,7 +39,7 @@ return [
         'sqlite' => [
             'driver' => 'sqlite',
             'url' => env('DB_URL'),
-            'database' => env('DB_DATABASE', database_path('database.sqlite')),
+            'database' => $isTestCommand ? ':memory:' : env('DB_DATABASE', database_path('database.sqlite')),
             'prefix' => '',
             'foreign_key_constraints' => env('DB_FOREIGN_KEYS', true),
             'busy_timeout' => null,
@@ -97,6 +101,18 @@ return [
             'prefix_indexes' => true,
             'search_path' => 'public',
             'sslmode' => env('DB_SSLMODE', 'prefer'),
+        ],
+
+        'restore' => [
+            'driver' => 'pgsql',
+            'host' => env('DIS_RESTORE_DB_HOST'),
+            'port' => env('DIS_RESTORE_DB_PORT', 5432),
+            'database' => env('DIS_RESTORE_DB_DATABASE'),
+            'username' => env('DIS_RESTORE_DB_USERNAME'),
+            'password' => env('DIS_RESTORE_DB_PASSWORD'),
+            'charset' => 'utf8',
+            'search_path' => 'public',
+            'sslmode' => env('DIS_RESTORE_DB_SSLMODE', 'prefer'),
         ],
 
         'sqlsrv' => [

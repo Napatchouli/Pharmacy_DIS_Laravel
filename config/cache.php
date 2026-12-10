@@ -1,5 +1,8 @@
 <?php
 
+$isTestCommand = in_array('test', $_SERVER['argv'] ?? [], true)
+    || in_array('phpunit', array_map('basename', $_SERVER['argv'] ?? []), true);
+
 use Illuminate\Support\Str;
 
 return [
@@ -15,7 +18,7 @@ return [
     |
     */
 
-    'default' => env('CACHE_STORE', 'database'),
+    'default' => $isTestCommand ? 'array' : env('CACHE_STORE', 'database'),
 
     /*
     |--------------------------------------------------------------------------

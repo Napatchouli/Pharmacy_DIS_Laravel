@@ -3,6 +3,8 @@
 namespace App\Livewire\Admin;
 
 use App\Models\AccountAudit;
+use App\Models\CaseAssignmentEvent;
+use App\Models\ConsultationCase;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -25,21 +27,32 @@ class Users extends Component
     {
         $actor = $this->authorizeAdmin();
 
-        DB::transaction(function () use ($actor, $userId): void {
-            [$target, $activeAdminCount] = $this->lockAccountSet($userId);
+        try {
+            DB::transaction(function () use ($actor, $userId): void {
+                [$target, $activeAdminCount] = $this->lockAccountSet($userId);
 
-            if ($target->is_active && $target->hasRole('admin') && $activeAdminCount <= 1) {
-                throw ValidationException::withMessages(['account' => 'ไม่สามารถระงับ Admin คนสุดท้ายได้']);
-            }
+                if ($target->is_active && $target->hasRole('admin') && $activeAdminCount <= 1) {
+                    throw ValidationException::withMessages(['account' => 'ไม่สามารถระงับ Admin คนสุดท้ายได้']);
+                }
 
-            $before = $this->snapshot($target);
-            $target->is_active = ! $target->is_active;
-            $target->session_version++;
-            $target->save();
-            $this->audit($actor, $target, $target->is_active ? 'account.reactivated' : 'account.suspended', $before, $this->snapshot($target));
-        });
+                $before = $this->snapshot($target);
+                $wasDis = $target->hasRole('dis');
+                $target->is_active = ! $target->is_active;
+                $target->session_version++;
+                $target->save();
+                $this->audit($actor, $target, $target->is_active ? 'account.reactivated' : 'account.suspended', $before, $this->snapshot($target));
+                if ($wasDis && ! $target->is_active) {
+                    $this->requeueCases($target, $actor);
+                }
+            });
+        } catch (ValidationException $exception) {
+            $this->dispatch('dis-toast', type: 'error', message: 'บันทึกสถานะบัญชีไม่สำเร็จ กรุณาตรวจสอบข้อมูลที่แจ้ง');
+
+            throw $exception;
+        }
 
         $this->temporaryPassword = null;
+        $this->dispatch('dis-toast', type: 'success', message: 'บันทึกสถานะบัญชีสำเร็จ');
     }
 
     public function toggleRole(int $userId, string $role): void
@@ -50,24 +63,34 @@ class Users extends Component
 
         $actor = $this->authorizeAdmin();
 
-        DB::transaction(function () use ($actor, $role, $userId): void {
-            [$target, $activeAdminCount] = $this->lockAccountSet($userId);
-            $hasRole = $target->hasRole($role);
+        try {
+            DB::transaction(function () use ($actor, $role, $userId): void {
+                [$target, $activeAdminCount] = $this->lockAccountSet($userId);
+                $hasRole = $target->hasRole($role);
 
-            if ($role === 'admin' && $hasRole && $target->is_active && $activeAdminCount <= 1) {
-                throw ValidationException::withMessages(['account' => 'ไม่สามารถถอน Admin คนสุดท้ายได้']);
-            }
+                if ($role === 'admin' && $hasRole && $target->is_active && $activeAdminCount <= 1) {
+                    throw ValidationException::withMessages(['account' => 'ไม่สามารถถอน Admin คนสุดท้ายได้']);
+                }
 
-            $before = $this->snapshot($target);
-            $roles = $target->roles ?? [];
-            $target->roles = $hasRole
-                ? array_values(array_diff($roles, [$role]))
-                : array_values(array_unique([...$roles, $role]));
-            $target->save();
-            $this->audit($actor, $target, $hasRole ? "role.$role.removed" : "role.$role.granted", $before, $this->snapshot($target));
-        });
+                $before = $this->snapshot($target);
+                $roles = $target->roles ?? [];
+                $target->roles = $hasRole
+                    ? array_values(array_diff($roles, [$role]))
+                    : array_values(array_unique([...$roles, $role]));
+                $target->save();
+                $this->audit($actor, $target, $hasRole ? "role.$role.removed" : "role.$role.granted", $before, $this->snapshot($target));
+                if ($role === 'dis' && $hasRole) {
+                    $this->requeueCases($target, $actor);
+                }
+            });
+        } catch (ValidationException $exception) {
+            $this->dispatch('dis-toast', type: 'error', message: 'บันทึกสิทธิ์บัญชีไม่สำเร็จ กรุณาตรวจสอบข้อมูลที่แจ้ง');
+
+            throw $exception;
+        }
 
         $this->temporaryPassword = null;
+        $this->dispatch('dis-toast', type: 'success', message: 'บันทึกสิทธิ์บัญชีสำเร็จ');
     }
 
     public function resetPassword(int $userId): void
@@ -75,18 +98,25 @@ class Users extends Component
         $actor = $this->authorizeAdmin();
         $temporaryPassword = Str::random(20);
 
-        DB::transaction(function () use ($actor, $temporaryPassword, $userId): void {
-            [$target] = $this->lockAccountSet($userId);
-            $before = $this->snapshot($target);
-            $target->password = $temporaryPassword;
-            $target->must_change_password = true;
-            $target->session_version++;
-            $target->save();
-            $this->audit($actor, $target, 'password.reset', $before, $this->snapshot($target));
-        });
+        try {
+            DB::transaction(function () use ($actor, $temporaryPassword, $userId): void {
+                [$target] = $this->lockAccountSet($userId);
+                $before = $this->snapshot($target);
+                $target->password = $temporaryPassword;
+                $target->must_change_password = true;
+                $target->session_version++;
+                $target->save();
+                $this->audit($actor, $target, 'password.reset', $before, $this->snapshot($target));
+            });
+        } catch (ValidationException $exception) {
+            $this->dispatch('dis-toast', type: 'error', message: 'ตั้งรหัสผ่านชั่วคราวไม่สำเร็จ กรุณาลองใหม่');
+
+            throw $exception;
+        }
 
         $this->temporaryPassword = $temporaryPassword;
         $this->temporaryPasswordUserId = $userId;
+        $this->dispatch('dis-toast', type: 'success', message: 'ตั้งรหัสผ่านชั่วคราวสำเร็จ');
     }
 
     private function authorizeAdmin(): User
@@ -131,6 +161,24 @@ class Users extends Component
             'before_state' => $before,
             'after_state' => $after,
         ]);
+    }
+
+    private function requeueCases(User $formerAssignee, User $actor): void
+    {
+        ConsultationCase::query()
+            ->where('assignee_id', $formerAssignee->id)
+            ->where('status', 'in_progress')
+            ->lockForUpdate()
+            ->get()
+            ->each(function (ConsultationCase $case) use ($actor, $formerAssignee): void {
+                $case->update(['assignee_id' => null, 'status' => 'pending']);
+                CaseAssignmentEvent::create([
+                    'consultation_case_id' => $case->id,
+                    'actor_id' => $actor->id,
+                    'assignee_id' => $formerAssignee->id,
+                    'event' => 'requeued',
+                ]);
+            });
     }
 
     public function render()

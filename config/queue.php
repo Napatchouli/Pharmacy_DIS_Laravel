@@ -1,5 +1,8 @@
 <?php
 
+$isTestCommand = in_array('test', $_SERVER['argv'] ?? [], true)
+    || in_array('phpunit', array_map('basename', $_SERVER['argv'] ?? []), true);
+
 return [
 
     /*
@@ -13,7 +16,7 @@ return [
     |
     */
 
-    'default' => env('QUEUE_CONNECTION', 'database'),
+    'default' => $isTestCommand ? 'sync' : env('QUEUE_CONNECTION', 'database'),
 
     /*
     |--------------------------------------------------------------------------

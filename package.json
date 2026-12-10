@@ -15,5 +15,10 @@
     },
     "optionalDependencies": {
         "@laravel/multiplex": "^0.4.1"
+    },
+    "dependencies": {
+        "quill": "^2.0.3",
+        "turndown": "^7.2.5",
+        "turndown-plugin-gfm": "^1.0.2"
     }
 }

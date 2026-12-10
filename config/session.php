@@ -1,5 +1,8 @@
 <?php
 
+$isTestCommand = in_array('test', $_SERVER['argv'] ?? [], true)
+    || in_array('phpunit', array_map('basename', $_SERVER['argv'] ?? []), true);
+
 use Illuminate\Support\Str;
 
 return [
@@ -18,7 +21,7 @@ return [
     |
     */
 
-    'driver' => env('SESSION_DRIVER', 'database'),
+    'driver' => $isTestCommand ? 'array' : env('SESSION_DRIVER', 'database'),
 
     /*
     |--------------------------------------------------------------------------

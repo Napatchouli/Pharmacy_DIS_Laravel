@@ -3,6 +3,7 @@
 namespace App\Livewire\Auth;
 
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
 use Livewire\Component;
 
 class ChangePassword extends Component
@@ -13,11 +14,21 @@ class ChangePassword extends Component
 
     public function save(): void
     {
-        $this->validate([
-            'password' => ['required', 'string', 'min:12', 'confirmed'],
-        ], [
-            'password.min' => 'รหัสผ่านต้องยาวอย่างน้อย 12 ตัวอักษร',
-        ]);
+        try {
+            $this->validate([
+                'password' => ['required', 'string', 'min:6', 'confirmed'],
+            ], [
+                'password.min' => 'รหัสผ่านต้องยาวอย่างน้อย 6 ตัวอักษร',
+            ]);
+        } catch (ValidationException $exception) {
+            $field = array_key_first($exception->errors());
+            $this->dispatch('dis-toast', type: 'error', message: 'เปลี่ยนรหัสผ่านไม่สำเร็จ กรุณาตรวจสอบข้อมูลที่แจ้ง');
+            if ($field !== null) {
+                $this->dispatch('dis-focus-validation', field: $field);
+            }
+
+            throw $exception;
+        }
 
         $user = Auth::user();
         $user->update([
@@ -26,9 +37,13 @@ class ChangePassword extends Component
             'session_version' => $user->session_version + 1,
         ]);
 
-        request()->session()->put('account_session_version', $user->session_version);
+        session()->put('account_session_version', $user->session_version);
 
-        $this->redirectRoute('dashboard');
+        session()->flash('dis_toast', [
+            'type' => 'success',
+            'message' => 'เปลี่ยนรหัสผ่านสำเร็จ กำลังเปิดหน้าหลัก',
+        ]);
+        $this->redirectRoute('home');
     }
 
     public function render()

@@ -17,6 +17,8 @@ services:
       SESSION_DRIVER: database
       CACHE_STORE: database
       QUEUE_CONNECTION: database
+    volumes:
+      - pharmacy_dis_storage:/var/www/html/storage/app
     depends_on:
       db:
         condition: service_healthy
@@ -40,3 +42,4 @@ services:
 
 volumes:
   pharmacy_dis_pgdata:
+  pharmacy_dis_storage:

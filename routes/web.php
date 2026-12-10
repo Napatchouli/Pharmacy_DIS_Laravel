@@ -18,6 +18,7 @@ use App\Livewire\Tags\Show as TagShow;
 use App\Livewire\Notifications\Index as NotificationIndex;
 use App\Livewire\History\Index as HistoryIndex;
 use App\Livewire\Graph\Index as GraphIndex;
+use App\Livewire\Dashboard\Index as DashboardIndex;
 use App\Http\Controllers\AttachmentController;
 use App\Http\Middleware\EnsureAccountSession;
 use App\Http\Middleware\RequireAdmin;
@@ -80,6 +81,7 @@ Route::middleware(['auth', EnsureAccountSession::class])->group(function (): voi
     Route::get('/notifications', NotificationIndex::class)->name('notifications.index');
     Route::get('/history', HistoryIndex::class)->name('history.index');
     Route::get('/graph', GraphIndex::class)->name('graph.index');
+    Route::get('/dashboard', DashboardIndex::class)->name('dashboard');
     Route::get('/attachments/{attachment}', [AttachmentController::class, 'show'])->name('attachments.show');
     Route::get('/admin/users', Users::class)->middleware(RequireAdmin::class)->name('admin.users');
     Route::post('/logout', function () {
