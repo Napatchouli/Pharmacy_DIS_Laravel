@@ -1,6 +1,21 @@
 # Pharmacy DIS
 
-![Pharmacy DIS demo home screen](docs/assets/pharmacy-dis-demo-home.png)
+## ภาพตัวอย่างหน้าจอ
+
+ภาพต่อไปนี้มาจากชุดภาพตัวอย่างใน [`App_view_example/`](App_view_example/) และแสดงหน้าจอหลักของระบบจริงในบริบทข้อมูลสาธิต
+
+<table>
+  <tr>
+    <td><img src="App_view_example/App_view%20%281%29.png" alt="หน้าหลัก Pharmacy DIS" width="480"></td>
+    <td><img src="App_view_example/App_view%20%286%29.png" alt="หน้าเคส Pharmacy DIS" width="480"></td>
+  </tr>
+  <tr>
+    <td><img src="App_view_example/App_view%20%288%29.png" alt="หน้าประวัติ Pharmacy DIS" width="480"></td>
+    <td><img src="App_view_example/App_view%20%2810%29.png" alt="Knowledge Graph Pharmacy DIS" width="480"></td>
+  </tr>
+</table>
+
+ภาพทั้งหมดในชุดตัวอย่างใช้ข้อมูลจำลองและไม่มีการเชื่อมต่อฐานข้อมูลจริง
 
 This project is available under the [Apache License 2.0](LICENSE).
 
