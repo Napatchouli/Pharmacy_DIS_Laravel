@@ -17,27 +17,6 @@
 
 ภาพทั้งหมดในชุดตัวอย่างใช้ข้อมูลจำลองและไม่มีการเชื่อมต่อฐานข้อมูลจริง
 
-This project is available under the [Apache License 2.0](LICENSE).
-
-## GitHub Pages demo
-
-The repository includes a separate static demo under [`demo/`](demo/). It does not boot Laravel, connect to PostgreSQL, or modify the production application. The demo uses synthetic JSON, a client-only session, and read-only interactions so visitors can explore the same Pharmacy DIS information architecture without sending data anywhere.
-
-**Live demo:** [napatchouli.github.io/Pharmacy_DIS_Laravel](https://napatchouli.github.io/Pharmacy_DIS_Laravel/)
-
-### Local preview
-
-```bash
-cd demo
-npm ci
-npm run validate:data
-npm run dev
-```
-
-The production build uses the repository path `/Pharmacy_DIS_Laravel/` by default. Build it with `npm run build` and preview it with `npm run preview`. GitHub Pages deployment is handled by [`.github/workflows/deploy-demo.yml`](.github/workflows/deploy-demo.yml).
-
-The demo is not a security boundary or a replacement for the Laravel application. It contains no password, account record, attachment, patient identifier, or live database connection. Actions that would write data in the real app are intentionally disabled and labelled as read-only.
-
 ระบบ **Drug Information Service (DIS)** สำหรับทีมเภสัชกรของโรงพยาบาล ใช้รับคำถามยา/เคส ให้เภสัชกรตอบและทบทวนคำตอบ จัดการบทความและข่าวประกาศ พร้อมประวัติการเปลี่ยนแปลง การแจ้งเตือน Knowledge Graph และ Dashboard สำหรับงานปฏิบัติการ
 
 ระบบออกแบบสำหรับการใช้งานภายในโรงพยาบาลผ่าน LAN/VPN โดยให้ PostgreSQL เป็นแหล่งข้อมูลหลัก และตรวจสิทธิ์ที่ฝั่ง server ทุกครั้ง
@@ -302,5 +281,4 @@ git diff --check
 - [docs/backup-restore.md](docs/backup-restore.md) — runbook backup/restore
 
 ## License
-
-โค้ดอยู่ภายใต้ [MIT License](https://opensource.org/licenses/MIT) เว้นแต่มีเอกสารหรือ dependency ระบุเป็นอย่างอื่น
+This project is available under the [Apache License 2.0](LICENSE).
