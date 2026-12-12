@@ -1334,15 +1334,16 @@ UI redesign ของ /cases/{id} และ /articles/create เสร็จแ�
 - Added synthetic JSON data, privacy validation, a Vite hash-router SPA, runtime-parity styles, responsive pages, and read-only interactions for the main Pharmacy DIS routes.
 - Added [`.github/workflows/deploy-demo.yml`](.github/workflows/deploy-demo.yml) to build/deploy `demo/dist` at `/Pharmacy_DIS_Laravel/`; README documents local preview and limitations.
 - Verification passed: data validation (`12 articles`, `4 news`, `8 cases`, `0 forbidden matches`), Vite build, desktop/mobile browser smoke, login guard/logout, filters, pagination, graph links, dashboard filter, and contained history-table overflow.
-- `npm ci --prefix demo` hit a Windows EPERM on a locked existing native module; build and validation passed from the existing install. No Pages deployment/push has been triggered; Issue #67 remains open for remote verification.
+- `npm ci --prefix demo` hit a Windows EPERM on a locked existing native module; build and validation passed from the existing install. Commit `355a80c` was pushed to `master`, the repository was made public with user approval, and GitHub Pages workflow run `48948024934` completed successfully.
+- Live demo: `https://napatchouli.github.io/Pharmacy_DIS_Laravel/`. Deployed browser smoke verified login guard, `/home`, `/dashboard`, `/graph`, `/history`, logout, and zero horizontal overflow at the tested viewport.
 
 ### Demo continuation prompt
 
 ```text
 ทำงานต่อใน D:\Project\Pharmacy_DIS_laravel
 อ่าน AGENTS.md, SPEC.md, CONTEXT.md, doc.md และ HANDOFF.md ก่อนเริ่ม
-Issue #67 source implementation เสร็จแล้ว แต่ยังไม่ได้ push/รัน GitHub Pages workflow; ตรวจ git status และ remote ก่อน
-รัน npm ci และ npm run validate:data / npm run build ใน demo บน clean environment, ตรวจ Pages artifact ที่ /Pharmacy_DIS_Laravel/ และทำ browser QA บน deployed URL
-อัปเดต Issue #67 ด้วย workflow URL, deployed URL, verification และ limitations; ปิด issue เฉพาะเมื่อ acceptance ครบ
+Issue #67 implementation, push, Pages workflow, and deployed browser QA are complete; inspect the live URL and current git status before making follow-up changes
+รัน npm ci และ npm run validate:data / npm run build ใน demo บน clean environment หากมีการแก้ไขเดโม และตรวจ Pages artifact ที่ /Pharmacy_DIS_Laravel/
+อัปเดต Issue #67 เฉพาะเมื่อมี follow-up scope ใหม่; issue เดิมปิดแล้วหลัง acceptance ครบ
 อย่าแก้ Laravel production routes/Blade/database และอย่าใส่ credential หรือข้อมูลบุคคลลง demo
 ```

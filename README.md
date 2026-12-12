@@ -4,6 +4,8 @@
 
 The repository includes a separate static demo under [`demo/`](demo/). It does not boot Laravel, connect to PostgreSQL, or modify the production application. The demo uses synthetic JSON, a client-only session, and read-only interactions so visitors can explore the same Pharmacy DIS information architecture without sending data anywhere.
 
+**Live demo:** [napatchouli.github.io/Pharmacy_DIS_Laravel](https://napatchouli.github.io/Pharmacy_DIS_Laravel/)
+
 ### Local preview
 
 ```bash
