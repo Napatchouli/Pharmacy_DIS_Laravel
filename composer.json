@@ -4,7 +4,7 @@
     "type": "project",
     "description": "Hospital Drug Information Service workspace.",
     "keywords": ["laravel", "framework"],
-    "license": "MIT",
+    "license": "Apache-2.0",
     "require": {
         "php": "^8.3",
         "laravel/framework": "^13.17",

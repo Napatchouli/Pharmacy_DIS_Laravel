@@ -1,5 +1,9 @@
 # Pharmacy DIS
 
+![Pharmacy DIS demo home screen](docs/assets/pharmacy-dis-demo-home.png)
+
+This project is available under the [Apache License 2.0](LICENSE).
+
 ## GitHub Pages demo
 
 The repository includes a separate static demo under [`demo/`](demo/). It does not boot Laravel, connect to PostgreSQL, or modify the production application. The demo uses synthetic JSON, a client-only session, and read-only interactions so visitors can explore the same Pharmacy DIS information architecture without sending data anywhere.
